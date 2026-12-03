@@ -1,0 +1,94 @@
+-- Greg Stitt
+-- University of Florida
+
+-- This file contains custom math functions.
+
+library ieee;
+  use ieee.std_logic_1164.all;
+  use ieee.numeric_std.all;
+  use ieee.math_real.all;
+
+package math_custom is
+
+  -- Function: clog2()
+  -- Description: Takes the ceil(log2) of a positive integer.
+  -- Useful for avoiding all the casting that takes place in math_real.
+
+  function clog2 (input : positive) return natural;
+
+  -- Function: clog2_pos()
+  -- Description: Computes ceil(log2(input)), but with clog2(1)=1 instead of 0
+  -- Useful for getting minimum bits needed to index "input" number of
+  -- distinct values, such as for addresses.
+
+  function clog2_pos (input : positive) return positive;
+
+  -- Function: bitsNeeded
+  -- Description: returns the number of bits required to store a specified
+  --              value. Can also be used to determine the bits required for
+  --              a specific number of unique values by substracting one from
+  --              the inputs.
+  -- e.g. 1, when trying to determine how many bits are needed to store a
+  -- value X, call bitsNeeded(X)
+  --
+  -- e.g. 2, when trying to determine how many bits are needed for an address
+  -- space with X elements, call bitsNeeded(X-1). For example, an address
+  -- space for 8 elements would require bitsNeeded(7) because 7 would be the
+  -- highest address.
+
+  function bitsneeded (value : positive) return positive;
+
+  -- Function: bitsForValue
+  -- Description: An alias for bitsNeeded to provide a more consistent naming
+  --              convention that matches bitsForAmount()
+
+  function bitsforvalue (value : positive) return positive;
+
+  -- Function: bitsForAmount
+  -- Description: returns the number of bits required to store "amount"
+  --              distinct values. This is useful when determining the number
+  --              of bits for an address space. It is also equivalent to
+  --              bitsNeeded(amount-1).
+  -- e.g. 1, when trying to determine how many bits are needed for an address
+  -- space with X elements, call bitsForAmount(X). For example, an address
+  -- space for 8 elements would require bitsForAmount(8) bits. Alternatively,
+  -- bitsNeeded(8-1) also works.
+
+  function bitsforamount (amount : positive) return positive;
+
+end package math_custom;
+
+package body math_custom is
+
+  function clog2 (input : positive) return natural is
+  begin
+    return natural(ceil(log2(real(input))));
+  end function clog2;
+
+  function clog2_pos (input : positive) return positive is
+    variable temp   : natural;
+    variable logval : natural;
+  begin
+    if (input = 1) then
+      return 1;
+    else
+      return positive(ceil(log2(real(input))));
+    end if;
+  end function clog2_pos;
+
+  function bitsneeded (value : positive) return positive is
+  begin
+    return clog2_pos(value + 1);
+  end function bitsneeded;
+
+  function bitsforvalue (value : positive) return positive is
+  begin
+    return bitsNeeded(value);
+  end function bitsforvalue;
+
+  function bitsforamount (amount : positive) return positive is
+  begin
+    return clog2_pos(amount);
+  end function bitsforamount;
+
+end package body math_custom;
